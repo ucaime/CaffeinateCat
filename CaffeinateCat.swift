@@ -468,13 +468,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, PanelViewDelegate {
     func panelDidRequestRemoveLidRule() {
         panelController.hide()
         let alert = NSAlert()
-        alert.messageText = "Remove the lid-close permission?"
-        alert.informativeText = """
-        This deletes \(SUDOERS_PATH). “Keep Awake on Lid Close” will ask for your administrator \
-        password again the next time you turn it on.
-        """
-        alert.addButton(withTitle: "Remove")
-        alert.addButton(withTitle: "Cancel")
+        alert.messageText = L10n.text("Remove the lid-close permission?")
+        alert.informativeText = L10n.format("""
+        This deletes %@. “Keep Awake on Lid Close” will ask for your administrator password again the next time you turn it on.
+        """, SUDOERS_PATH)
+        alert.addButton(withTitle: L10n.text("Remove"))
+        alert.addButton(withTitle: L10n.text("Cancel"))
         NSApp.activate(ignoringOtherApps: true)
         guard alert.runModal() == .alertFirstButtonReturn else { return }
 
@@ -494,7 +493,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, PanelViewDelegate {
     func panelDidRequestAbout() {
         panelController.hide()
         let credits = NSMutableAttributedString(
-            string: "Keeps your Mac awake — even with the lid closed.\n\nMade by Prem Poddar\nNoxdrop Systems",
+            string: L10n.text("Keeps your Mac awake — even with the lid closed.\n\nMade by Prem Poddar\nNoxdrop Systems"),
             attributes: [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.labelColor])
         let centred = NSMutableParagraphStyle()
         centred.alignment = .center
@@ -538,30 +537,30 @@ class AppDelegate: NSObject, NSApplicationDelegate, PanelViewDelegate {
 
         let lidSubtitle: String
         if authorizing {
-            lidSubtitle = "Waiting for administrator approval…"
+            lidSubtitle = L10n.text("Waiting for administrator approval…")
         } else if ruleInstalled {
-            lidSubtitle = "Continues running with the lid closed"
+            lidSubtitle = L10n.text("Continues running with the lid closed")
         } else {
-            lidSubtitle = "Runs lid-closed · asks for admin once"
+            lidSubtitle = L10n.text("Runs lid-closed · asks for admin once")
         }
 
         let status: String
         switch mode {
-        case .off:        status = "Sleeping normally"
-        case .caffeinate: status = "Awake"
-        case .lidClose:   status = "Awake · lid can close"
+        case .off:        status = L10n.text("Sleeping normally")
+        case .caffeinate: status = L10n.text("Awake")
+        case .lidClose:   status = L10n.text("Awake · lid can close")
         }
 
         return PanelState(
             caffeinate: feature(.caffeinate,
                                 on: mode == .caffeinate,
-                                title: displaySleeps ? "Keep Mac Awake" : "Keep Screen Awake",
+                                title: displaySleeps ? L10n.text("Keep Mac Awake") : L10n.text("Keep Screen Awake"),
                                 subtitle: displaySleeps
-                                    ? "Prevents idle sleep; the display may turn off"
-                                    : "Prevents display sleep for active processes"),
+                                    ? L10n.text("Prevents idle sleep; the display may turn off")
+                                    : L10n.text("Prevents display sleep for active processes")),
             lid: feature(.lid,
                          on: mode == .lidClose || pendingLid,
-                         title: "Keep Awake on Lid Close",
+                         title: L10n.text("Keep Awake on Lid Close"),
                          subtitle: lidSubtitle),
             statusText: status,
             isAwake: mode != .off,
@@ -613,15 +612,16 @@ class AppDelegate: NSObject, NSApplicationDelegate, PanelViewDelegate {
 
         let state: String
         switch mode {
-        case .off:        state = "off"
-        case .caffeinate: state = "keeping the Mac awake"
-        case .lidClose:   state = "keeping the Mac awake, lid can close"
+        case .off:        state = L10n.text("Off")
+        case .caffeinate: state = L10n.text("Keeping the Mac awake")
+        case .lidClose:   state = L10n.text("Keeping the Mac awake with the lid closed")
         }
-        let charge = battery.map { ", battery \($0)%" } ?? ""
-        let description = "CaffeinateCat — \(state)\(charge)"
-        if image.accessibilityDescription != description { image.accessibilityDescription = description }
-        let tip = "\(description)\nClick for options, right-click to turn on or off"
-        if button.toolTip != tip { button.toolTip = tip }
+        let charge = battery.map { [L10n.format("Battery: %d%%", $0)] } ?? []
+        let description = (["CaffeinateCat", state] + charge).joined(separator: ", ")
+        let help = L10n.text("Click for options, right-click to turn on or off")
+        button.setAccessibilityLabel(description)
+        button.setAccessibilityHelp(help)
+        button.toolTip = (["CaffeinateCat", state] + charge + [help]).joined(separator: "\n")
     }
 
     /// One image per (mode, level) — at most 18, and drawn lazily by the image itself.
@@ -638,7 +638,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, PanelViewDelegate {
         case .off:
             return ""
         case .caffeinate, .lidClose:
-            return deadline == 0 ? "On" : countdown.string(remainingSeconds)
+            return deadline == 0 ? L10n.text("On") : countdown.string(remainingSeconds)
         }
     }
 
@@ -649,17 +649,17 @@ class AppDelegate: NSObject, NSApplicationDelegate, PanelViewDelegate {
         if LidControl.ruleInstalled || prefs.lidSetupDeclined { return }
 
         let alert = NSAlert()
-        alert.messageText = "Enable “Keep Awake on Lid Close”?"
-        alert.informativeText = """
+        alert.messageText = L10n.text("Enable “Keep Awake on Lid Close”?")
+        alert.informativeText = L10n.text("""
         CaffeinateCat can keep your Mac running with the lid closed — even on battery, \
         so a process (server, build, coding agent…) keeps going while you travel.
 
         This needs your administrator permission once to set it up. You can also skip this \
         and enable it later from the menu.
-        """
+        """)
         alert.alertStyle = .informational
-        alert.addButton(withTitle: "Set Up Now")
-        alert.addButton(withTitle: "Not Now")
+        alert.addButton(withTitle: L10n.text("Set Up Now"))
+        alert.addButton(withTitle: L10n.text("Not Now"))
         NSApp.activate(ignoringOtherApps: true)
         if alert.runModal() == .alertFirstButtonReturn {
             requestLidPermission(thenActivate: false)
@@ -670,30 +670,30 @@ class AppDelegate: NSObject, NSApplicationDelegate, PanelViewDelegate {
 
     func showLidUnavailableAlert() {
         let alert = NSAlert()
-        alert.messageText = "Couldn’t enable lid-closed mode"
-        alert.informativeText = """
+        alert.messageText = L10n.text("Couldn’t enable lid-closed mode")
+        alert.informativeText = L10n.text("""
         CaffeinateCat needs one-time administrator permission to keep your Mac awake with \
         the lid closed. The setup was cancelled or failed.
 
         Try again and approve the permission prompt.
-        """
+        """)
         alert.alertStyle = .warning
-        alert.addButton(withTitle: "OK")
+        alert.addButton(withTitle: L10n.text("OK"))
         NSApp.activate(ignoringOtherApps: true)
         alert.runModal()
     }
 
     func showRestoreFailedAlert() {
         let alert = NSAlert()
-        alert.messageText = "Couldn’t restore normal sleep"
-        alert.informativeText = """
+        alert.messageText = L10n.text("Couldn’t restore normal sleep")
+        alert.informativeText = L10n.format("""
         CaffeinateCat was unable to turn the lid-close setting back off, so your Mac may not \
         sleep on its own. To fix it, run this in Terminal:
 
-        sudo pmset -a disablesleep 0
-        """
+        %@
+        """, "sudo pmset -a disablesleep 0")
         alert.alertStyle = .critical
-        alert.addButton(withTitle: "OK")
+        alert.addButton(withTitle: L10n.text("OK"))
         NSApp.activate(ignoringOtherApps: true)
         alert.runModal()
     }

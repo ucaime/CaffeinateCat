@@ -219,14 +219,20 @@ final class DurationFieldRow: NSView, NSTextFieldDelegate {
     private let minutesField = NumberField(maxValue: 59)
     private let hoursStepper = NSStepper()
     private let minutesStepper = NSStepper()
-    private let hoursUnit = Labels.make("h", font: Typography.customField)
-    private let minutesUnit = Labels.make("m", font: Typography.customField)
+    private let hoursUnit = Labels.make(L10n.text("h"), font: Typography.customField)
+    private let minutesUnit = Labels.make(L10n.text("m"), font: Typography.customField)
 
     init() {
         super.init(frame: NSRect(x: 0, y: 0, width: 200, height: Metrics.customFieldHeight))
 
         configure(hoursStepper, maxValue: hoursField.maxValue, action: #selector(hoursStepperChanged))
         configure(minutesStepper, maxValue: minutesField.maxValue, action: #selector(minutesStepperChanged))
+        let hours = L10n.text("Hours")
+        let minutes = L10n.text("Minutes")
+        hoursField.setAccessibilityLabel(hours)
+        hoursStepper.setAccessibilityLabel(hours)
+        minutesField.setAccessibilityLabel(minutes)
+        minutesStepper.setAccessibilityLabel(minutes)
 
         for field in [hoursField, minutesField] {
             field.delegate = self
@@ -317,7 +323,7 @@ final class DurationFieldRow: NSView, NSTextFieldDelegate {
         var x: CGFloat = 0
 
         // One group is: field, stepper, unit label.
-        func placeGroup(field: NSView, stepper: NSStepper, unit: NSView) {
+        func placeGroup(field: NSView, stepper: NSStepper, unit: NSTextField) {
             field.frame = NSRect(x: x, y: 0, width: Metrics.customFieldWidth, height: height)
             x += Metrics.customFieldWidth + Metrics.stepperGap
 
@@ -328,8 +334,9 @@ final class DurationFieldRow: NSView, NSTextFieldDelegate {
                                    height: stepperHeight)
             x += Metrics.stepperWidth + Metrics.customGap
 
-            unit.frame = NSRect(x: x, y: 0, width: Metrics.customUnitWidth, height: height)
-            x += Metrics.customUnitWidth
+            let unitWidth = max(Metrics.customUnitWidth, unit.fittingSize.width)
+            unit.frame = NSRect(x: x, y: 0, width: unitWidth, height: height)
+            x += unitWidth
         }
 
         placeGroup(field: hoursField, stepper: hoursStepper, unit: hoursUnit)

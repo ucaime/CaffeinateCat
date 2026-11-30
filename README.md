@@ -48,6 +48,8 @@ The two switches are mutually exclusive — turning one on turns the other off. 
 
 While a timer runs, the remaining time shows next to the menu bar icon as well as in the panel, with the clock time it ends at. Timers are measured on a clock that keeps running while the Mac sleeps, so a run that spans a sleep ends when it should. When it expires, the Mac goes back to sleeping normally.
 
+The interface follows the preferred language in macOS, including a language set specifically for CaffeinateCat under **System Settings → General → Language & Region**. It supports English, Simplified Chinese, Traditional Chinese, Japanese, French, German, Spanish, and Korean, with English as the fallback.
+
 ### ⚙️ Options
 
 | Option | What it does |
@@ -105,6 +107,8 @@ For a quick local binary, with no updater:
 ```sh
 swiftc -O -o CaffeinateCat *.swift
 ```
+
+Keep the `Resources` folder next to the binary to use the translations with a plain Swift build.
 
 To build a proper, universal `CaffeinateCat.app` into `build/` (optimised, with Sparkle, icon and `Info.plist`):
 

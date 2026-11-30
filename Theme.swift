@@ -138,9 +138,6 @@ enum Metrics {
     static let dividerMargin: CGFloat = 2
 
     static let menuRowHeight: CGFloat = 26
-
-    /// Header block: title, 2pt gap, subtitle.
-    static var headerHeight: CGFloat { titleHeight + subtitleGap + subtitleHeight }
 }
 
 /// Views that cache palette colours outside `draw(_:)` (layers, text field colours) adopt this so
@@ -150,11 +147,12 @@ protocol PaletteAware: AnyObject {
 }
 
 enum Labels {
-    static func make(_ string: String, font: NSFont, alignment: NSTextAlignment = .left) -> NSTextField {
-        let field = NSTextField(labelWithString: string)
+    static func make(_ string: String, font: NSFont, alignment: NSTextAlignment = .left,
+                     wraps: Bool = false) -> NSTextField {
+        let field = wraps ? NSTextField(wrappingLabelWithString: string) : NSTextField(labelWithString: string)
         field.font = font
         field.alignment = alignment
-        field.lineBreakMode = .byTruncatingTail
+        if !wraps { field.lineBreakMode = .byTruncatingTail }
         return field
     }
 }
