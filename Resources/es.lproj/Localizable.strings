@@ -49,4 +49,3 @@
 "OK" = "Aceptar";
 "Couldn’t restore normal sleep" = "No se pudo restaurar el reposo normal";
 "CaffeinateCat was unable to turn the lid-close setting back off, so your Mac may not sleep on its own. To fix it, run this in Terminal:\n\n%@" = "CaffeinateCat no pudo desactivar el modo con la tapa cerrada. Es posible que tu Mac no entre en reposo automáticamente. Para restaurarlo, ejecuta este comando en Terminal:\n\n%@";
-"On" = "Activado";

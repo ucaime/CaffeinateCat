@@ -49,4 +49,3 @@
 "OK" = "OK";
 "Couldn’t restore normal sleep" = "Couldn’t restore normal sleep";
 "CaffeinateCat was unable to turn the lid-close setting back off, so your Mac may not sleep on its own. To fix it, run this in Terminal:\n\n%@" = "CaffeinateCat was unable to turn the lid-close setting back off, so your Mac may not sleep on its own. To fix it, run this in Terminal:\n\n%@";
-"On" = "On";

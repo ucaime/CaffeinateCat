@@ -49,4 +49,3 @@
 "OK" = "OK";
 "Couldn’t restore normal sleep" = "Impossible de rétablir la veille normale";
 "CaffeinateCat was unable to turn the lid-close setting back off, so your Mac may not sleep on its own. To fix it, run this in Terminal:\n\n%@" = "CaffeinateCat n’a pas réussi à désactiver le mode couvercle fermé. Votre Mac risque de ne plus se mettre en veille automatiquement. Pour rétablir la veille, exécutez cette commande dans Terminal :\n\n%@";
-"On" = "Activé";

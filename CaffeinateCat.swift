@@ -77,43 +77,15 @@ class AppDelegate: NSObject, NSApplicationDelegate, PanelViewDelegate {
     }
 
     func setupStatusItem() {
-        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         guard let button = statusItem.button else { return }
-        button.font = Typography.menuBar
         button.imagePosition = .imageOnly
+        button.imageScaling = .scaleProportionallyDown
         button.target = self
         button.action = #selector(statusItemClicked)
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
 
-        updateStatusItem()                                  // puts the icon in place to measure
-        statusItem.length = widestStatusItemWidth(button)
-        refresh()
-    }
-
-    /// The status item is pinned to a constant width, sized for the longest label it can ever show.
-    ///
-    /// Left to size itself, the item tracks its label — and it grows leftward from a fixed trailing
-    /// edge (measured, once layout settles: screen maxX held at ~1102.5 while minX slid 1065 →
-    /// 1005 across icon-only, "On", and a HH:MM:SS countdown). Everything positioned against it,
-    /// the popover included, then slides sideways every time the text changes, which moves controls
-    /// out from under the pointer mid-click. Reserving the space up front means the item's geometry
-    /// never changes at all, so nothing anchored to it can move — regardless of how the popover
-    /// resolves its anchor.
-    ///
-    /// The button centres its icon and label inside that fixed width; `alignment = .left` does not
-    /// override it (measured by rendering the button and scanning for the icon's first opaque
-    /// column: 32pt in with no label, 4pt in with "12:00:00"). So the icon still shifts as the text
-    /// grows, by about as much as it did when the whole item resized. Pinning it would mean drawing
-    /// the icon and text into one fixed-size template image instead of using image + title.
-    private func widestStatusItemWidth(_ button: NSStatusBarButton) -> CGFloat {
-        let title = button.title
-        let position = button.imagePosition
-        button.imagePosition = .imageLeading
-        button.title = " 00:00:00"                          // widest label: HH:MM:SS
-        let width = ceil(button.fittingSize.width)
-        button.title = title
-        button.imagePosition = position
-        return width
+        updateStatusItem()
     }
 
     /// Left-click opens the panel; right-click (or control-click) flips keep-awake on or off using
@@ -266,7 +238,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, PanelViewDelegate {
         if remainingSeconds <= 0 {
             setOff()
         } else {
-            refresh()
+            refreshPanel()
         }
     }
 
@@ -579,36 +551,20 @@ class AppDelegate: NSObject, NSApplicationDelegate, PanelViewDelegate {
 
     func refresh() {
         updateStatusItem()
-        // Order matters: the anchor is derived from the button's width, so it has to be recomputed
-        // after the label that determines that width has been set.
-        if let button = statusItem.button {
-            panelController.updateAnchor(from: button)
-        }
+        refreshPanel()
+    }
+
+    private func refreshPanel() {
+        guard panelController.isVisible else { return }
         panelController.apply(currentState())
     }
 
-    /// The cup's liquid tracks the battery and is orange while keeping awake (steam in lid mode);
-    /// the label shows "On" or the remaining time. Only touches the button when something actually
-    /// changed, since this runs every second during a timer.
     func updateStatusItem() {
         guard let button = statusItem.button else { return }
 
         let battery = BatteryMonitor.chargeLevel()
-        guard let image = statusImage(level: MenuBarIcon.step(forBattery: battery)) else {
-            // No SF Symbols (pre-Big Sur): plain text.
-            let title = mode == .off ? "☕️" : "☕️ " + statusLabel()
-            if button.title != title { button.title = title }
-            button.image = nil
-            button.imagePosition = .noImage
-            return
-        }
+        let image = statusImage(level: MenuBarIcon.step(forBattery: battery))
         if button.image !== image { button.image = image }
-
-        let label = statusLabel()
-        let title = label.isEmpty ? "" : " " + label   // leading space: the design's 5pt icon gap
-        let position: NSControl.ImagePosition = label.isEmpty ? .imageOnly : .imageLeading
-        if button.title != title { button.title = title }
-        if button.imagePosition != position { button.imagePosition = position }
 
         let state: String
         switch mode {
@@ -631,15 +587,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, PanelViewDelegate {
         guard let image = MenuBarIcon.image(level: level, awake: mode != .off, steam: mode == .lidClose) else { return nil }
         statusImages[key] = image
         return image
-    }
-
-    private func statusLabel() -> String {
-        switch mode {
-        case .off:
-            return ""
-        case .caffeinate, .lidClose:
-            return deadline == 0 ? L10n.text("On") : countdown.string(remainingSeconds)
-        }
     }
 
     // MARK: - Alerts

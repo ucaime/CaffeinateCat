@@ -49,4 +49,3 @@
 "OK" = "确定";
 "Couldn’t restore normal sleep" = "无法恢复正常休眠";
 "CaffeinateCat was unable to turn the lid-close setting back off, so your Mac may not sleep on its own. To fix it, run this in Terminal:\n\n%@" = "CaffeinateCat 无法关闭合盖保活设置，因此 Mac 可能不会自动进入休眠。请在“终端”中运行以下命令来恢复：\n\n%@";
-"On" = "已开启";
