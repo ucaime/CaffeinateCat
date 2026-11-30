@@ -77,7 +77,6 @@ enum Typography {
     static let countdown = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .medium)
     static let quit = NSFont.systemFont(ofSize: 13, weight: .regular)
     static let quitShortcut = NSFont.systemFont(ofSize: 11, weight: .regular)
-    static let menuBar = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .medium)
     static let appTitle = NSFont.systemFont(ofSize: 13, weight: .bold)
     static let appStatus = NSFont.systemFont(ofSize: 11, weight: .medium)
     static let option = NSFont.systemFont(ofSize: 12.5, weight: .regular)
@@ -159,11 +158,7 @@ enum Labels {
     }
 }
 
-/// A countdown rendering whose width is fixed by the run's *initial* total rather than by whatever
-/// is left. The design formats as `H:MM:SS` / `M:SS`, which changes length as it counts down —
-/// "10:00" to "9:59" loses a character, and every such change resizes the menu bar item and shoves
-/// everything anchored to it sideways. Fixing the field widths up front keeps the text one constant
-/// size for the entire run, at the cost of a leading zero on short timers.
+/// A panel countdown whose digit count stays fixed through the run.
 struct CountdownFormat {
     /// Digits reserved for the hours field; 0 means the run is under an hour and shows none.
     private let hourDigits: Int
